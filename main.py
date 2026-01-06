@@ -1,4 +1,4 @@
-from environment import get_grid
+from environment import get_grid_by_level
 from search_algorithms import bfs, dfs, ucs, path_cost
 from visualization import select_start_and_parking, visualize
 
@@ -6,9 +6,7 @@ from visualization import select_start_and_parking, visualize
 def main():
     print("\n===== SMART PARKING FINDER =====")
 
- 
     # LEVEL SELECTION
- 
     print("\nSelect Difficulty Level:")
     print("1. Easy     (BFS vs DFS)")
     print("2. Medium   (BFS vs DFS vs UCS)")
@@ -16,23 +14,17 @@ def main():
 
     level = input("Enter level (1 / 2 / 3): ").strip()
 
- 
-    # LOAD GRID (IMPORTANT)
+    # LOAD GRID BASED ON LEVEL (🔥 FIXED)
+    grid = get_grid_by_level(level)
 
-    grid = get_grid()
-
-   
     # USER SELECT START & PARKING
-
     print("\nSelect START and PARKING using mouse")
     start, goal = select_start_and_parking(grid)
 
     print("Start:", start)
     print("Parking:", goal)
 
-   
     # EASY MODE
-   
     if level == "1":
         print("\n[ EASY MODE ]")
 
@@ -47,9 +39,7 @@ def main():
         else:
             algo, final_path, cost = "DFS", dfs_path, dfs_cost
 
-    
     # MEDIUM MODE
-  
     elif level == "2":
         print("\n[ MEDIUM MODE ]")
 
@@ -68,9 +58,7 @@ def main():
 
         algo, final_path, cost = min(candidates, key=lambda x: x[2])
 
-  
     # ADVANCED MODE
-  
     else:
         print("\n[ ADVANCED MODE ]")
 
@@ -96,9 +84,7 @@ def main():
 
         print("\nBest Algorithm Selected:", algo)
 
-  
     # FINAL OUTPUT
-
     print("\nFinal Algorithm:", algo)
     print("Final Cost:", cost)
 

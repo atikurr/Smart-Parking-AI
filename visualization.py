@@ -1,9 +1,13 @@
+# ================================
+# visualization.py
+# REALISTIC ROAD + COST LEGEND HUD
+# ================================
 
 import pygame
 import sys
 
 CELL_SIZE = 70
-HUD_HEIGHT = 50
+HUD_HEIGHT = 80   # ⬅ increased for legend
 
 # -------- COLORS --------
 WHITE = (240, 240, 240)
@@ -17,9 +21,9 @@ YELLOW = (255, 220, 0)
 WATER = (0, 120, 200)
 
 
-
+# ==================================================
 # USER SELECT START & PARKING
-
+# ==================================================
 def select_start_and_parking(grid):
     pygame.init()
 
@@ -38,27 +42,29 @@ def select_start_and_parking(grid):
     while True:
         screen.fill(BLACK)
 
-        # HUD
-        screen.blit(font.render("Click START on road", True, WHITE), (10, 5))
-        screen.blit(font.render("Click GREEN P for PARKING", True, GREEN), (10, 25))
+        # HUD text
+        screen.blit(font.render("Click START on road", True, WHITE), (10, 10))
+        screen.blit(font.render("Click GREEN P for PARKING", True, GREEN), (10, 35))
 
         # -------- DRAW GRID --------
         for i in range(ROWS):
             for j in range(COLS):
-                x = j * CELL_SIZE
-                y = i * CELL_SIZE + HUD_HEIGHT
-                rect = pygame.Rect(x, y, CELL_SIZE, CELL_SIZE)
+                rect = pygame.Rect(
+                    j * CELL_SIZE,
+                    i * CELL_SIZE + HUD_HEIGHT,
+                    CELL_SIZE,
+                    CELL_SIZE
+                )
                 cell = grid[i][j]
 
-                # Base road
                 pygame.draw.rect(screen, ASPHALT, rect)
 
-                if cell == 'X':  # Blocked
+                if cell == 'X':
                     pygame.draw.rect(screen, BLOCK, rect)
                     pygame.draw.line(screen, RED, rect.topleft, rect.bottomright, 3)
                     pygame.draw.line(screen, RED, rect.topright, rect.bottomleft, 3)
 
-                elif cell == 'H':  # Highway
+                elif cell == 'H':
                     pygame.draw.line(screen, WHITE,
                         (rect.centerx - 5, rect.top),
                         (rect.centerx - 5, rect.bottom), 2)
@@ -66,21 +72,21 @@ def select_start_and_parking(grid):
                         (rect.centerx + 5, rect.top),
                         (rect.centerx + 5, rect.bottom), 2)
 
-                elif cell == 'T':  # Traffic
+                elif cell == 'T':
                     pygame.draw.circle(screen, RED, rect.center, 8)
 
-                elif cell == 'W':  # Bad road / water
+                elif cell == 'W':
                     pygame.draw.rect(screen, WATER, rect)
                     pygame.draw.circle(screen, WHITE, rect.center, 4)
 
-                elif cell == 'P':  # Parking
+                elif cell == 'P':
                     pygame.draw.rect(screen, GREEN, rect, border_radius=8)
                     p = big_font.render("P", True, WHITE)
                     screen.blit(p, p.get_rect(center=rect.center))
 
                 pygame.draw.rect(screen, BLACK, rect, 1)
 
-        # -------- START ICON (MINI CAR) --------
+        # -------- START ICON (CAR) --------
         if start:
             sx, sy = start
             cx = sy * CELL_SIZE + 15
@@ -96,7 +102,7 @@ def select_start_and_parking(grid):
                 border_radius=3
             )
 
-        # -------- SELECTED PARKING OUTLINE --------
+        # -------- SELECTED PARKING --------
         if goal:
             gx, gy = goal
             pygame.draw.rect(
@@ -106,7 +112,6 @@ def select_start_and_parking(grid):
                 4
             )
 
-        # -------- EVENTS --------
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
@@ -132,9 +137,9 @@ def select_start_and_parking(grid):
         pygame.display.update()
 
 
-
+# ==================================================
 # MAIN GAME VISUALIZATION
-
+# ==================================================
 def visualize(grid, path, goal, algo="UCS", cost=0):
     pygame.init()
 
@@ -155,10 +160,19 @@ def visualize(grid, path, goal, algo="UCS", cost=0):
     while True:
         screen.fill(BLACK)
 
-        # HUD
+        # -------- HUD --------
         screen.blit(
-            font.render(f"{algo} | Cost: {cost}", True, WHITE),
-            (10, 15)
+            font.render(f"Algorithm: {algo} | Total Cost: {cost}", True, WHITE),
+            (10, 10)
+        )
+
+        legend = (
+            "Normal(.)=2 | Highway(H)=1 | Traffic(T)=6 | "
+            "Water(W)=4 | Parking(P)=3 | Block(X)"
+        )
+        screen.blit(
+            font.render(legend, True, (200, 200, 200)),
+            (10, 40)
         )
 
         # -------- DRAW GRID --------
@@ -259,7 +273,6 @@ def visualize(grid, path, goal, algo="UCS", cost=0):
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
-
 
         pygame.display.update()
         clock.tick(60)
